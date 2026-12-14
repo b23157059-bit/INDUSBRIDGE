@@ -1,0 +1,73 @@
+/* Design Tokens — Approved Hybrid Direction A + C: Industrial Steel-Navy & Precision Teal (3.2 v1.1 §16) */
+:root {
+  --color-brand-primary: #0F2A4A;
+  --color-brand-primary-hover: #163B66;
+  --color-brand-secondary: #334155;
+  --color-accent-interactive: #0E7490;
+  --color-accent-hover: #0C5F75;
+
+  --color-bg-page: #F8FAFC;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-subtle: #F1F5F9;
+
+  --color-border-subtle: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-border-control: #64748B;
+  --color-focus-ring: #0E7490;
+
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
+  --color-text-inverse: #FFFFFF;
+
+  --color-verified-bg: #F0FDFA;
+  --color-verified-fg: #0F766E;
+  --color-success-bg: #ECFDF5;
+  --color-success-fg: #047857;
+  --color-warning-bg: #FFFBEB;
+  --color-warning-fg: #92400E;
+  --color-warning-accent: #B45309;
+  --color-danger-bg: #FEF2F2;
+  --color-danger-fg: #B91C1C;
+  --color-info-bg: #EFF6FF;
+  --color-info-fg: #1D4ED8;
+  --color-demo-bg: #F1F5F9;
+  --color-demo-fg: #475569;
+  --color-declared-bg: #F8FAFC;
+  --color-declared-fg: #334155;
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-pill: 9999px;
+
+  --shadow-sticky: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-dropdown: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-modal: 0 16px 32px rgba(15, 23, 42, 0.14);
+
+  --container-public: 1200px;
+  --header-height: 64px;
+  --motion-fast: 120ms;
+  --motion-normal: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-normal: 0ms;
+  }
+}
