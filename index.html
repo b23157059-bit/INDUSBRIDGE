@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndusBridge (Provisional) — Open Industrial B2B Discovery Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Pre-Pilot Prototype Review Bar (Not part of production public navigation) -->
+  <div class="review-strip" role="region" aria-label="Prototype Review Controls">
+    <span>
+      <strong>Phase 3.3 Interactive Prototype (Concept C Baseline)</strong> • Reference Date: <strong>13 Dec 2026</strong> • Synthetic Data Only
+    </span>
+    <span style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <span>Review Refs (Not in Public Nav): <a href="#/review-concept-a">Concept A</a> | <a href="#/review-concept-b">Concept B</a> | <a href="#/">Concept C (Approved)</a></span>
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+        State:
+        <select id="sim-state-select" aria-label="Simulate UI State" style="min-height:26px;padding:2px 6px;font-size:12px;width:auto;">
+          <option value="normal">Normal Data</option>
+          <option value="loading">Simulated Loading</option>
+          <option value="empty">Simulated Empty</option>
+          <option value="error">Simulated Error</option>
+        </select>
+      </label>
+    </span>
+  </div>
+
+  <!-- Global Public Header (SCR-PUB-* Navigation — Never includes Admin or Auth Workspace Switchers) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#/" class="brand" aria-label="IndusBridge Provisional Homepage">
+        <span class="brand-mark" aria-hidden="true">IB</span>
+        <span>IndusBridge</span>
+        <span class="brand-tag">Working Title</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Public Navigation">
+        <a href="#/categories" class="nav-link" data-nav="/categories">Categories</a>
+        <a href="#/suppliers" class="nav-link" data-nav="/suppliers">Suppliers</a>
+        <a href="#/products" class="nav-link" data-nav="/products">Products &amp; Services</a>
+        <a href="#/how-it-works" class="nav-link" data-nav="/how-it-works">How It Works</a>
+      </nav>
+
+      <form id="header-search-form" class="header-search-form" role="search" aria-label="Header Industrial Search">
+        <label for="header-search-input" class="sr-only">Search public suppliers, SKUs, or services</label>
+        <input id="header-search-input" class="input" type="search" placeholder="Search SKUs, services, suppliers..." style="width:220px;min-height:36px;" />
+        <button type="submit" class="btn btn-accent btn-sm">Search</button>
+      </form>
+
+      <div class="header-actions">
+        <a href="#/login" class="btn btn-secondary btn-sm">Log In</a>
+        <a href="#/register" class="btn btn-primary btn-sm">Join Network</a>
+        <button type="button" id="mobile-menu-open" class="btn btn-secondary btn-icon mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation Drawer">
+    <div class="drawer-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:16px;color:var(--color-brand-primary);">IndusBridge Navigation</strong>
+        <button type="button" id="mobile-menu-close" class="btn btn-secondary btn-icon" aria-label="Close navigation menu">✕</button>
+      </div>
+      <form id="mobile-search-form" role="search" style="display:grid;gap:8px;">
+        <label for="mobile-search-input" class="label">Public Search</label>
+        <input id="mobile-search-input" class="input" type="search" placeholder="Search switchgears, valves, services..." />
+        <button type="submit" class="btn btn-accent">Search Directory</button>
+      </form>
+      <nav style="display:grid;gap:8px;" aria-label="Mobile Navigation Links">
+        <a href="#/" class="btn btn-secondary">Homepage</a>
+        <a href="#/categories" class="btn btn-secondary">Categories</a>
+        <a href="#/suppliers" class="btn btn-secondary">Supplier Directory</a>
+        <a href="#/products" class="btn btn-secondary">Products &amp; Services</a>
+        <a href="#/how-it-works" class="btn btn-secondary">How It Works</a>
+        <a href="#/trust" class="btn btn-secondary">Verification &amp; Trust</a>
+        <a href="#/about" class="btn btn-secondary">About</a>
+        <a href="#/contact" class="btn btn-secondary">Contact Support</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Dynamic Main View Outlet -->
+  <main id="main-content" tabindex="-1"></main>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="#/">Homepage (Concept C)</a></li>
+            <li><a href="#/how-it-works">How It Works</a></li>
+            <li><a href="#/trust">Verification &amp; Trust Explained</a></li>
+            <li><a href="#/about">About &amp; Vision</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Public Discovery</h3>
+          <ul>
+            <li><a href="#/categories">Industrial Categories</a></li>
+            <li><a href="#/suppliers">Supplier Directory</a></li>
+            <li><a href="#/products">Products &amp; Services</a></li>
+            <li><a href="#/search">Unified Search</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Organization Entry</h3>
+          <ul>
+            <li><a href="#/register?intent=buyer">Buyers: Source Equipment &amp; Services</a></li>
+            <li><a href="#/register?intent=vendor">Vendors: Showcase &amp; Discover Demand</a></li>
+            <li><a href="#/login">Sign In (Phase 3.4 Placeholder)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Support &amp; Governance</h3>
+          <ul>
+            <li><a href="#/contact">Contact Support</a></li>
+            <li><a href="#/trust">Privacy &amp; Terms (Legal Review Pending)</a></li>
+            <li class="mono" style="color:var(--color-text-muted);margin-top:8px;">Prototype Scope Only • No Live Accounts</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--color-border-subtle);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--color-text-muted);font-size:12px;">
+        <span>IndusBridge *(Optional Working Title Only — Brand Name Pending Product Owner Decision)*</span>
+        <span>Phase 3.3 Prototype • Public Records Only • Reference Date: 13 Dec 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/synthetic-catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
