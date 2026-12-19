@@ -13,23 +13,62 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Pre-Pilot Prototype Review Bar (Not part of production public navigation) -->
-  <div class="review-strip" role="region" aria-label="Prototype Review Controls">
-    <span>
-      <strong>Phase 3.3 Interactive Prototype (Concept C Baseline)</strong> • Reference Date: <strong>13 Dec 2026</strong> • Synthetic Data Only
+  <!-- Honest Pre-Pilot Disclosure Bar + Collapsible Prototype Review Mode -->
+  <div class="review-strip" role="region" aria-label="Prototype Disclosure and Review Mode">
+    <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="badge" style="background:rgba(255,255,255,0.14);color:#FFF;border:1px solid rgba(255,255,255,0.28);">Synthetic Demo</span>
+      <span>Public Discovery Preview • Reference Date: <strong>13 Dec 2026</strong> • Sample records only (not live verification)</span>
     </span>
-    <span style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-      <span>Review Refs (Not in Public Nav): <a href="#/review-concept-a">Concept A</a> | <a href="#/review-concept-b">Concept B</a> | <a href="#/">Concept C (Approved)</a></span>
-      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-        State:
-        <select id="sim-state-select" aria-label="Simulate UI State" style="min-height:26px;padding:2px 6px;font-size:12px;width:auto;">
-          <option value="normal">Normal Data</option>
-          <option value="loading">Simulated Loading</option>
-          <option value="empty">Simulated Empty</option>
-          <option value="error">Simulated Error</option>
-        </select>
-      </label>
+    <span style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button type="button" id="toggle-review-mode" class="btn btn-sm" aria-expanded="false" aria-controls="review-drawer-bar" style="min-height:28px;padding:3px 10px;background:rgba(255,255,255,0.14);color:#FFF;border:1px solid rgba(255,255,255,0.35);font-size:12px;">
+        Review Mode: OFF
+      </button>
     </span>
+  </div>
+  <div id="review-drawer-bar" class="review-panel" hidden role="region" aria-label="Developer Architecture and State Review Panel">
+    <div class="container review-panel-inner">
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+        <span style="font-size:12px;"><strong>Homepage Concepts (Not in Public Nav):</strong>
+          <a href="#/">Concept C (Approved)</a> · <a href="#/review-concept-a">Concept A (Search-First)</a> · <a href="#/review-concept-b">Concept B (Network-First)</a>
+        </span>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+          <strong>Sim State:</strong>
+          <select id="sim-state-select" aria-label="Simulate UI State" style="min-height:28px;padding:2px 8px;font-size:12px;width:auto;">
+            <option value="normal">Normal Data</option>
+            <option value="loading">Simulated Loading</option>
+            <option value="empty">Simulated Empty</option>
+            <option value="error">Simulated Error</option>
+          </select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+          <strong>Sim Persona:</strong>
+          <select id="sim-persona-select" aria-label="Simulate Authenticated Persona" style="min-height:28px;padding:2px 8px;font-size:12px;width:auto;">
+            <option value="anon">Anonymous Visitor</option>
+            <option value="no_org">Verified Human (0 Orgs)</option>
+            <option value="pending_buyer">Pending Buyer Org</option>
+            <option value="multi_org_dual">Multi-Org Dual Workspace</option>
+            <option value="buyer_solo">Buyer: Solo Complete (SME)</option>
+            <option value="buyer_proc_exec">Buyer: Procurement Exec</option>
+            <option value="buyer_tech_eval">Buyer: Tech Evaluator (0 Prices)</option>
+            <option value="buyer_comm_eval">Buyer: Comm Evaluator</option>
+            <option value="buyer_purchase_mgr">Buyer: Purchase Manager</option>
+            <option value="buyer_selection_lead">Buyer: Selection Lead</option>
+            <option value="buyer_empty">Buyer: Empty First-Time</option>
+            <option value="vendor_solo">Vendor: Solo Complete (SME)</option>
+            <option value="vendor_sales">Vendor: Sales Exec</option>
+            <option value="vendor_bid">Vendor: Bid Manager</option>
+            <option value="vendor_catalog">Vendor: Catalog Manager</option>
+            <option value="vendor_compliance">Vendor: Compliance Manager</option>
+            <option value="vendor_empty">Vendor: Empty First-Time</option>
+            <option value="org_admin_only">Org Admin Only (Quote-Locked)</option>
+            <option value="suspended_member">Suspended Membership (Active Org)</option>
+            <option value="suspended_org">Suspended Org (Remediation)</option>
+          </select>
+        </label>
+        <button type="button" id="reset-demo-state" class="btn btn-secondary btn-sm" style="min-height:28px;padding:2px 10px;font-size:12px;">Reset Demo State</button>
+      </div>
+      <div id="review-context-meta" style="font-size:12px;color:var(--color-text-secondary);"></div>
+    </div>
   </div>
 
   <!-- Global Public Header (SCR-PUB-* Navigation — Never includes Admin or Auth Workspace Switchers) -->
@@ -50,18 +89,20 @@
 
       <form id="header-search-form" class="header-search-form" role="search" aria-label="Header Industrial Search">
         <label for="header-search-input" class="sr-only">Search public suppliers, SKUs, or services</label>
-        <input id="header-search-input" class="input" type="search" placeholder="Search SKUs, services, suppliers..." style="width:220px;min-height:36px;" />
+        <input id="header-search-input" class="input header-search-input" type="search" placeholder="Search SKUs, services..." />
         <button type="submit" class="btn btn-accent btn-sm">Search</button>
       </form>
 
       <div class="header-actions">
-        <a href="#/login" class="btn btn-secondary btn-sm">Log In</a>
-        <a href="#/register" class="btn btn-primary btn-sm">Join Network</a>
+        <a href="#/login" id="header-login-link" class="btn btn-secondary btn-sm header-login-btn">Log In</a>
+        <a href="#/register" id="header-register-link" class="btn btn-primary btn-sm">Join Network</a>
         <button type="button" id="mobile-menu-open" class="btn btn-secondary btn-icon mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
     </div>
+    <!-- Authenticated Session Context Bar (Visible only when simulated member is signed in; never shows Platform Admin) -->
+    <div id="auth-context-bar" class="auth-context-bar" hidden role="region" aria-label="Authenticated Organization and Workspace Context"></div>
   </header>
 
   <!-- Mobile Navigation Drawer -->
@@ -85,6 +126,9 @@
         <a href="#/trust" class="btn btn-secondary">Verification &amp; Trust</a>
         <a href="#/about" class="btn btn-secondary">About</a>
         <a href="#/contact" class="btn btn-secondary">Contact Support</a>
+        <hr style="border:none;border-top:1px solid var(--color-border-subtle);width:100%;margin:4px 0;" />
+        <a href="#/login" class="btn btn-secondary">Member Sign In</a>
+        <a href="#/register" class="btn btn-primary">Join Network</a>
       </nav>
     </div>
   </div>
@@ -119,7 +163,7 @@
           <ul>
             <li><a href="#/register?intent=buyer">Buyers: Source Equipment &amp; Services</a></li>
             <li><a href="#/register?intent=vendor">Vendors: Showcase &amp; Discover Demand</a></li>
-            <li><a href="#/login">Sign In (Phase 3.4 Placeholder)</a></li>
+            <li><a href="#/login">Member Sign In</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -132,13 +176,23 @@
         </div>
       </div>
       <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--color-border-subtle);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--color-text-muted);font-size:12px;">
-        <span>IndusBridge *(Optional Working Title Only — Brand Name Pending Product Owner Decision)*</span>
-        <span>Phase 3.3 Prototype • Public Records Only • Reference Date: 13 Dec 2026</span>
+        <span>IndusBridge (Provisional Working Title — Brand Name Pending Product Owner Decision)</span>
+        <span>Public Discovery Prototype • Synthetic Records Only • Reference Date: 13 Dec 2026</span>
       </div>
     </div>
   </footer>
 
   <script src="data/synthetic-catalog.js"></script>
+  <script src="data/synthetic-auth.js"></script>
+  <script src="data/synthetic-buyer.js"></script>
+  <script src="data/synthetic-vendor.js"></script>
+  <script src="data/synthetic-procurement.js"></script>
+  <script src="data/synthetic-governance.js"></script>
+  <script src="js/auth-onboarding.js"></script>
+  <script src="js/buyer-workspace.js"></script>
+  <script src="js/vendor-workspace.js"></script>
+  <script src="js/procurement-flows.js"></script>
+  <script src="js/governance-admin.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

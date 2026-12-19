@@ -27,7 +27,7 @@ window.SYNTHETIC_DATA = {
       description: "Industrial valves, precision fasteners, CNC machined shafts, couplings, and heavy mechanical assemblies.",
       subcategories: ["Control & Gate Valves", "Industrial Fasteners", "Bearings & Couplings", "Flanges & Piping Parts"],
       seededTemplateFields: [
-        { name: "Material Grade", required: true, example: "ASTM A351 CF8M (SS316)" },
+        { name: "Material Grade (Cast vs. Wrought)", required: true, example: "ASTM A351 Gr. CF8M (Cast) / ASTM A276 Type 316 (Wrought)" },
         { name: "Pressure Rating (PN / Class)", required: true, example: "PN40 / Class 300" },
         { name: "Nominal Size (DN / mm)", required: true, example: "DN100" },
         { name: "Applicable Standard", required: true, example: "ASME B16.34 / IBR" }
@@ -114,8 +114,8 @@ window.SYNTHETIC_DATA = {
       catalogConfirmedAt: "04 Dec 2026",
       overview: "Process valve and MRO pump assembly producer supplying chemical, power, and process industries with NABL-traceable hydro-test and calibration services.",
       verifiedCapabilities: [
-        "SS316 / WCB Globe & Gate Valve Manufacturing",
-        "IBR Steam Line Valve Testing Bench"
+        "ASTM A351 CF8M (Cast) & ASTM A182 F316 (Forged) Globe/Gate Valve Manufacturing (Demo)",
+        "IBR Steam Line Valve Testing Bench (Demo)"
       ],
       declaredCapabilities: [
         "Turnkey Plant Shutdown Valve Servicing (Supplier Declared — Unverified)"
@@ -207,9 +207,9 @@ window.SYNTHETIC_DATA = {
       ]
     },
     {
-      slug: "ss316-globe-valve-dn100",
+      slug: "cf8m-globe-valve-dn100",
       offeringType: "SUPPLY",
-      title: "SS316 Flanged Globe Control Valve — DN100 PN40",
+      title: "CF8M Cast-Body Flanged Globe Control Valve (Type 316 Trim) — DN100 PN40",
       code: "VVF-GLB-DN100",
       supplierSlug: "vanguard-valves-flow",
       supplierName: "Vanguard Valves & Flow Systems LLP",
@@ -222,10 +222,11 @@ window.SYNTHETIC_DATA = {
       confirmedAt: "04 Dec 2026",
       freshnessDays: 9,
       specs: [
-        { label: "Body Material", value: "ASTM A351 CF8M (SS316)" },
+        { label: "Body Casting Material", value: "ASTM A351 Gr. CF8M (Cast Austenitic SS)" },
+        { label: "Trim / Stem Material", value: "ASTM A276 Type 316 (Wrought SS)" },
         { label: "Nominal Size / Class", value: "DN100 / PN40" },
-        { label: "Certification", value: "IBR Form III-C Ready" },
-        { label: "Standard", value: "ASME B16.34" }
+        { label: "Certification Basis", value: "IBR Form III-C Ready (Sample Spec)" },
+        { label: "Design Standard", value: "ASME B16.34" }
       ]
     },
     {
@@ -246,7 +247,7 @@ window.SYNTHETIC_DATA = {
       specs: [
         { label: "Driver Rating", value: "50 HP (37 kW)" },
         { label: "Duty Head / Seal", value: "45 m Head | Mechanical Seal" },
-        { label: "Casing Metallurgy", value: "SS316 Investment Cast" },
+        { label: "Casing Metallurgy", value: "ASTM A351 Gr. CF8M (Investment Cast SS)" },
         { label: "Standard", value: "ANSI B73.1" }
       ]
     },
@@ -280,11 +281,11 @@ window.SYNTHETIC_DATA = {
       supplierSlug: "bharat-switchgear-control",
       supplierName: "Bharat Switchgear & Control Pvt. Ltd.",
       category: "electrical-equipment",
-      scopeSummary: "On-site secondary injection check, breaker contact resistance (`CRM`), timing signature & protection trip verification report.",
+      scopeSummary: "On-site secondary injection check, breaker contact resistance (CRM), timing signature & protection trip verification report.",
       coverageArea: "Maharashtra & Gujarat Plant Sites",
       typicalDuration: "2–5 Days Site Visit",
       pricingBasis: "Time-Based (Per Engineer-Day) or Fixed Site Visit Fee",
-      qualifications: "ISO 9001:2015 Verified (Dec 2027); OEM Field Team",
+      qualifications: "ISO 9001:2015 Demo Record (Valid till Dec 2027); Field Team",
       confirmedAt: "01 Dec 2026",
       freshnessDays: 12,
       specs: [
