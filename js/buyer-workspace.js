@@ -244,17 +244,40 @@
         <a href="#/buyer/rfqs" class="kpi-card" style="text-decoration:none;color:inherit;"><div class="kpi-label">Awaiting Evaluation</div><div class="kpi-value">${evalCount}</div><div class="kpi-sub">${caps.canTechEval && !caps.viewComm ? "Technical queue only" : "Authorized queue"}</div></a>
       </div>`;
 
+    const totalRfqs = Math.max(1, rfqs.length);
+    const pct = (n) => ((n / totalRfqs) * 100).toFixed(1) + "%";
+    const closedCount = rfqs.filter((r) => r.status === "CLOSED" || r.status === "CLOSED_WITHOUT_AWARD" || r.status === "CANCELLED").length;
+    const lifecycleVisual = `
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h2 style="margin:0;font-size:15px;">Authorized RFQ Lifecycle Distribution</h2>
+          <span style="font-size:11px;color:var(--color-text-muted);">${rfqs.length} authorized record(s) — zero fabricated spend/savings</span>
+        </div>
+        <div class="lifecycle-bar" role="img" aria-label="RFQ lifecycle distribution: ${activeCount} Published, ${draftCount} Draft, ${evalCount} Under Evaluation or Expired, ${closedCount} Terminal">
+          <div class="lifecycle-seg" style="width:${pct(activeCount)};background:#0E7490;" title="Published: ${activeCount}"></div>
+          <div class="lifecycle-seg" style="width:${pct(evalCount)};background:#B45309;" title="Awaiting Evaluation / Expired: ${evalCount}"></div>
+          <div class="lifecycle-seg" style="width:${pct(draftCount)};background:#64748B;" title="Draft: ${draftCount}"></div>
+          <div class="lifecycle-seg" style="width:${pct(closedCount)};background:#047857;" title="Closed / Terminal: ${closedCount}"></div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--color-text-secondary);">
+          <span><strong style="color:#0E7490;">●</strong> Published (${activeCount})</span>
+          <span><strong style="color:#B45309;">●</strong> Evaluation / Closed Sub. (${evalCount})</span>
+          <span><strong style="color:#64748B;">●</strong> Draft (${draftCount})</span>
+          <span><strong style="color:#047857;">●</strong> Terminal (${closedCount})</span>
+        </div>
+      </div>`;
+
     const body = empty
       ? `<div class="card">
            <h2 style="margin:0 0 8px;font-size:18px;">Welcome to Your New Buyer Workspace</h2>
            <p style="color:var(--color-text-secondary);font-size:13px;">Your verified workspace is ready. Start by discovering industrial suppliers, bookmarking equipment &amp; services, or preparing your first structured RFQ.</p>
            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-             <a href="#/buyer/rfqs/new" class="btn btn-primary btn-sm">+ Create First RFQ (Phase 3.7)</a>
+             <a href="#/buyer/rfqs/new" class="btn btn-primary btn-sm">+ Create First RFQ</a>
              <a href="#/buyer/suppliers" class="btn btn-secondary btn-sm">Discover Suppliers</a>
              <a href="#/buyer/products" class="btn btn-secondary btn-sm">Browse Catalog</a>
            </div>
          </div>`
-      : `${kpis}
+      : `${kpis}${lifecycleVisual}
          <div class="grid grid-2" style="margin-bottom:20px;">
            <div class="card">
              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">

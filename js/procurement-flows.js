@@ -29,6 +29,9 @@
     qaInput: "",
     amendNote: "",
     amendResult: "",
+    // Phase 3.10 WP-2: Optional RFQ Reference Images (DEC-P3-09 Proposed; max 10, max 10MB, JPG/JPEG/PNG/WEBP)
+    refImages: [],
+    refImgError: "",
     // P01: Continuous Journey A record carried across Buyer -> Vendor -> Eval -> Award -> Close
     journeyA: { rfqId: "RFQ-2026-JA01", status: "DRAFT", rfqVersion: 1, quoteId: null, quoteStatus: null, disclosedAt: null, techStatus: null, closedOutcome: null },
     // P07: Idempotency & optimistic version conflict simulation store
@@ -146,12 +149,40 @@
       <div class="card">
         <h2 style="margin:0 0 12px;font-size:17px;">${isService ? "Type 2A — Basic Structured Services Inquiry" : "Type 1 — Industrial Supply Inquiry"}</h2>
         ${formFields}
-        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--color-border-subtle);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:14px;">Optional Reference Images</strong>
+              <span class="badge badge-declared" style="margin-left:6px;">Optional — Never Mandatory</span>
+            </div>
+            <span style="font-size:11px;color:var(--color-text-muted);">Max 10 images • Max 10 MB each • JPG, JPEG, PNG, WEBP (provisional)</span>
+          </div>
+          <label for="rfq-img-input" id="rfq-dropzone" class="rfq-dropzone" style="display:block;">
+            <div style="font-size:13px;font-weight:600;color:var(--color-brand-primary);">Click to attach or drag &amp; drop reference pictures</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;">Attach nameplate, valve geometry, site condition, or panel layout photos (mobile camera capture supported). Simulated client-side preview only — EXIF stripping &amp; malware scanning enforced in production.</div>
+            <input id="rfq-img-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" multiple class="sr-only" />
+          </label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" id="sim-add-ref-img" class="btn btn-secondary btn-sm">+ Add Sample Valve Photo</button>
+            <button type="button" id="sim-bad-format" class="btn btn-secondary btn-sm">Simulate Invalid Format</button>
+            <button type="button" id="sim-oversized" class="btn btn-secondary btn-sm">Simulate &gt;10 MB</button>
+            <button type="button" id="sim-av-fail" class="btn btn-secondary btn-sm">Simulate Scan Fail</button>
+          </div>
+          ${pState.refImgError ? `<div class="alert alert-danger" style="margin-top:10px;"><span>${esc(pState.refImgError)}</span></div>` : ""}
+          ${pState.refImages.length ? `<div class="ref-thumb-grid">${pState.refImages.map((img, i) => `
+            <div class="ref-thumb">
+              <img src="${esc(img.url)}" alt="${esc(img.caption || img.name)}" />
+              <div style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(img.name)}</div>
+              <input class="input" data-ref-caption="${i}" value="${esc(img.caption)}" placeholder="Optional caption..." style="min-height:28px;padding:3px 6px;font-size:11px;margin:4px 0;" />
+              <button type="button" class="btn btn-secondary btn-sm" data-ref-remove="${i}" style="width:100%;min-height:26px;font-size:11px;">Remove</button>
+            </div>`).join("")}</div>` : `<div style="font-size:11px;color:var(--color-text-muted);margin-top:8px;">0 images attached — RFQ can still be published cleanly if all mandatory specifications are valid.</div>`}
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button type="button" id="proc-save-draft" class="btn btn-secondary">Save Draft</button>
           ${vInfo.publishAllowed ? `<button type="button" id="proc-publish-rfq" class="btn btn-primary">Review &amp; Publish RFQ</button>` : `<span class="badge badge-warning">Publish Gated: Organization Verification Required</span>`}
           <a href="#/buyer/rfqs" class="btn btn-secondary">Cancel</a>
         </div>
-        ${pState.draftSavedMsg ? `<div class="alert alert-success" style="margin-top:12px;">${esc(pState.draftSavedMsg)}</div>` : ""}
+        ${pState.draftSavedMsg ? `<div class="alert alert-success" style="margin-top:12px;"><span>${esc(pState.draftSavedMsg)}</span></div>` : ""}
       </div>`;
   }
 
@@ -304,6 +335,36 @@
     if (qDraft) qDraft.onclick = () => { pState.quoteSubmitMsg = "Private DRAFT saved — invisible to buyer and competitors."; rerender(); };
     const qSub = document.getElementById("proc-submit-quote");
     if (qSub) qSub.onclick = () => { pState.quoteSubmitMsg = "Simulated immutable QuotationVersion v1 submitted (SUBMITTED_ACTIVE). Blind confidentiality enforced."; rerender(); };
+
+    // Phase 3.10 WP-2: Optional RFQ Reference Image handlers
+    const simAdd = document.getElementById("sim-add-ref-img");
+    if (simAdd) simAdd.onclick = () => {
+      if (pState.refImages.length >= 10) { pState.refImgError = "MAX_IMAGES_EXCEEDED: Maximum 10 reference images allowed per RFQ (provisional)."; rerender(); return; }
+      pState.refImgError = "";
+      pState.refImages.push({ name: `cf8m-valve-ref-${pState.refImages.length + 1}.jpg`, url: "assets/cat-mechanical.jpg", caption: "Illustrative valve flange geometry (Synthetic Demo)" });
+      rerender();
+    };
+    const simBad = document.getElementById("sim-bad-format");
+    if (simBad) simBad.onclick = () => { pState.refImgError = "INVALID_FORMAT: Only JPG, JPEG, PNG, and WEBP reference images are accepted (provisional)."; rerender(); };
+    const simBig = document.getElementById("sim-oversized");
+    if (simBig) simBig.onclick = () => { pState.refImgError = "FILE_TOO_LARGE: Exceeds provisional 10 MB maximum per image."; rerender(); };
+    const simAv = document.getElementById("sim-av-fail");
+    if (simAv) simAv.onclick = () => { pState.refImgError = "AV_SCAN_FAILED (Fail-Closed FR-FILE-001): Simulated malware check rejected attachment before storage."; rerender(); };
+    document.querySelectorAll("[data-ref-remove]").forEach((b) => { b.onclick = () => { pState.refImages.splice(Number(b.getAttribute("data-ref-remove")), 1); pState.refImgError = ""; rerender(); }; });
+    document.querySelectorAll("[data-ref-caption]").forEach((inp) => { inp.oninput = () => { const idx = Number(inp.getAttribute("data-ref-caption")); if (pState.refImages[idx]) pState.refImages[idx].caption = inp.value; }; });
+    const fileInput = document.getElementById("rfq-img-input");
+    if (fileInput) fileInput.onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        if (pState.refImages.length >= 10) { pState.refImgError = "MAX_IMAGES_EXCEEDED: Maximum 10 images per RFQ."; break; }
+        if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) { pState.refImgError = `INVALID_FORMAT: ${file.name} is not JPG/PNG/WEBP.`; continue; }
+        if (file.size > 10 * 1024 * 1024) { pState.refImgError = `FILE_TOO_LARGE: ${file.name} exceeds 10 MB.`; continue; }
+        pState.refImgError = "";
+        const reader = new FileReader();
+        reader.onload = () => { pState.refImages.push({ name: file.name, url: String(reader.result), caption: "" }); rerender(); };
+        reader.readAsDataURL(file);
+      }
+    };
   }
 
   window.PROC_FLOWS = { renderBuyerRfqBuilder, renderBuyerRfqDetail, renderBuyerQa, renderBuyerTechEval, renderBuyerCommercial, renderBuyerAward, renderVendorQuoteBuilder, renderVendorClarifications, bindHandlers, resetProcState, canReopenRfq, submitAwardBatch, advanceJourneyA, getJourneyA: () => ({ ...pState.journeyA }) };

@@ -174,6 +174,9 @@
             ${demoBadge()}
             <span class="badge ${isService ? "badge-info" : "badge-declared"}">${isService ? "Technical Service" : "Equipment Supply"}</span>
           </div>
+          <div class="media-frame">
+            <img src="${o.category === "mechanical-components" ? "assets/cat-mechanical.jpg" : o.category === "electrical-equipment" ? "assets/cat-electrical.jpg" : "assets/hero-industrial.jpg"}" alt="${esc(o.title)} (Illustrative Demo Imagery)" loading="lazy" />
+          </div>
           <h3 style="margin:0 0 4px;font-size:16px;"><a href="#/products/${esc(o.slug)}" style="color:var(--color-text-primary);">${esc(o.title)}</a></h3>
           <div class="mono" style="color:var(--color-text-secondary);margin-bottom:10px;">${esc(o.code)} • <a href="#/suppliers/${esc(o.supplierSlug)}">${esc(o.supplierName)}</a></div>
           ${isService
@@ -228,10 +231,10 @@
       ? `<section class="hero"><div class="container"><span class="eyebrow">Search-First Discovery</span><h1 class="hero-title">Search Industrial Suppliers, Equipment &amp; Technical Services.</h1><p class="hero-sub">Structured engineering capabilities and document-backed verification details across industrial sectors.</p>${searchBlock}${ctasBlock}</div></section>`
       : conceptMode === "B"
       ? `<section class="hero"><div class="container"><span class="eyebrow">Network-First Procurement</span><h1 class="hero-title">Structured Industrial Procurement. Beyond Spreadsheets &amp; Chat Groups.</h1><p class="hero-sub">Discover industrial suppliers, source equipment and technical services, and exchange confidential quotations through one professional network.</p>${ctasBlock}${searchBlock}</div></section>`
-      : `<section class="hero"><div class="container">
+      : `<section class="hero-photo"><div class="container">
           <span class="eyebrow">Open Industrial B2B Network</span>
           <h1 class="hero-title">Industrial Procurement. Connected.</h1>
-          <p class="hero-sub">Discover industrial suppliers, source equipment and technical services, and exchange confidential quotations through one professional network.</p>
+          <p class="hero-sub" style="color:#E2E8F0;">Discover industrial suppliers, source equipment and technical services, and exchange confidential quotations through one professional network.</p>
           ${searchBlock}
           ${ctasBlock}
         </div></section>`;

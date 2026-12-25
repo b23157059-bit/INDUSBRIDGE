@@ -311,8 +311,15 @@
                 </div>
                 <span class="mono" style="font-size:12px;color:var(--color-text-secondary);">${esc(o.id)} • ${esc(o.rfqVersion)}</span>
               </div>
-              <h3 style="margin:0 0 4px;font-size:17px;"><a href="#/vendor/rfqs/${esc(o.id)}">${esc(o.title)}</a></h3>
-              <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;">${esc(o.location)} • <strong>Deadline:</strong> ${esc(o.deadlineLabel)} • ${esc(o.awardMode)}</div>
+              <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+                <div style="width:84px;height:64px;flex-shrink:0;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--color-border-subtle);background:var(--color-bg-page);display:flex;align-items:center;justify-content:center;" title="${o.refImages?.length ? "Buyer-provided RFQ reference image" : "No reference image attached — decorative category tile"}">
+                  ${o.refImages?.length ? `<img src="${esc(o.refImages[0].url)}" alt="Buyer reference for ${esc(o.id)}" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />` : `<span class="mono" style="font-size:10px;color:var(--color-text-muted);text-align:center;padding:4px;">${o.type === "SERVICE_BASIC" ? "TYPE 2A<br/>SERVICE" : "NO PHOTO<br/>ATTACHED"}</span>`}
+                </div>
+                <div style="flex:1;min-width:200px;">
+                  <h3 style="margin:0 0 4px;font-size:17px;"><a href="#/vendor/rfqs/${esc(o.id)}">${esc(o.title)}</a></h3>
+                  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;">${esc(o.location)} • <strong>Deadline:</strong> ${esc(o.deadlineLabel)} • ${esc(o.awardMode)}</div>
+                </div>
+              </div>
               ${!o.eligible ? `<div class="alert alert-warning" style="margin-bottom:10px;padding:8px 12px;font-size:12px;"><strong>Eligibility Gap:</strong> ${esc(o.eligibilityGap)}</div>` : ""}
               <div style="font-size:12px;background:var(--color-bg-page);border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);padding:8px 10px;margin-bottom:12px;">
                 <strong>Why visible / matched:</strong>
