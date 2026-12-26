@@ -62,7 +62,10 @@
   }
 
   function isEmptyOrg(session) {
-    return Boolean(session && session.emptyWorkspace);
+    if (!session) return false;
+    if (session.emptyWorkspace) return true;
+    const activeOrg = (session.orgs || []).find((o) => o.orgId === session.activeOrgId);
+    return Boolean(activeOrg && activeOrg.isEmptyOrg);
   }
 
   function isDeadlineFuture(o) {
@@ -87,7 +90,12 @@
 
   function getTabOpps(session, tab) {
     if (isEmptyOrg(session)) return [];
-    const base = V.opportunities;
+    const activeOrg = (session?.orgs || []).find((o) => o.orgId === session.activeOrgId);
+    // P-04 Self-bidding / COI guard: never show an org's own Buyer RFQs in its Supplier feed
+    const ownBuyerRfqIds = (activeOrg && activeOrg.capability === "BOTH" && window.SYNTHETIC_BUYER)
+      ? new Set(window.SYNTHETIC_BUYER.rfqs.map((r) => r.id))
+      : new Set();
+    const base = V.opportunities.filter((o) => !ownBuyerRfqIds.has(o.id));
     const seen = new Set();
     const dedup = (arr) => arr.filter((o) => { if (seen.has(o.id)) return false; seen.add(o.id); return true; });
     if (tab === "all") return dedup(base.filter((o) => o.eligible && o.invitationStatus !== "REVOKED" && isDeadlineFuture(o)));
@@ -138,7 +146,7 @@
       { group: "Company & Compliance", items: [
         { href: "#/vendor/profile", key: "/vendor/profile", label: "Company Profile" },
         { href: "#/vendor/catalog", key: "/vendor/catalog", label: "Products & Services" },
-        { href: "#/vendor/compliance", key: "/vendor/compliance", label: "Certificates & Certs" },
+        { href: "#/vendor/compliance", key: "/vendor/compliance", label: "Certificates" },
         ...(caps.freshnessAccess ? [{ href: "#/vendor/freshness", key: "/vendor/freshness", label: "Freshness Center" }] : [])
       ]},
       { group: "Operations", items: [
@@ -262,7 +270,7 @@
 
     const tabs = [
       { id: "all", label: `All Eligible (${getTabOpps(session, "all").length})` },
-      { id: "public", label: `Network-Public (${getTabOpps(session, "public").length})` },
+      { id: "public", label: `Open Opportunities (${getTabOpps(session, "public").length})` },
       { id: "matched", label: `Matched (${getTabOpps(session, "matched").length})` },
       { id: "invited", label: `Invited (${getTabOpps(session, "invited").length})` },
       { id: "saved", label: `Saved (${getTabOpps(session, "saved").length})` }
@@ -275,9 +283,9 @@
       <div class="card" style="margin-bottom:16px;">
         <div class="grid grid-4" style="gap:10px;">
           <div><label class="label" for="vfeed-q">Keyword</label><input id="vfeed-q" class="input" value="${esc(f.q)}" placeholder="e.g., Switchgear, Valve" /></div>
-          <div><label class="label" for="vfeed-type">Inquiry Type</label><select id="vfeed-type"><option value="">All MVP Types</option><option value="SUPPLY" ${f.type === "SUPPLY" ? "selected" : ""}>Type 1: Supply</option><option value="SERVICE_BASIC" ${f.type === "SERVICE_BASIC" ? "selected" : ""}>Type 2A: Basic Service</option></select></div>
+          <div><label class="label" for="vfeed-type">Requirement Type</label><select id="vfeed-type"><option value="">All Requirement Types</option><option value="SUPPLY" ${f.type === "SUPPLY" ? "selected" : ""}>Products</option><option value="SERVICE_BASIC" ${f.type === "SERVICE_BASIC" ? "selected" : ""}>Services</option></select></div>
           <div><label class="label" for="vfeed-region">Region</label><select id="vfeed-region"><option value="">All Regions</option><option ${f.region === "Maharashtra" ? "selected" : ""}>Maharashtra</option><option ${f.region === "Gujarat" ? "selected" : ""}>Gujarat</option><option ${f.region === "Tamil Nadu" ? "selected" : ""}>Tamil Nadu</option></select></div>
-          <div><label class="label" for="vfeed-sort">Sort By</label><select id="vfeed-sort"><option value="relevance" ${f.sort === "relevance" ? "selected" : ""}>Deterministic Relevance</option><option value="deadline" ${f.sort === "deadline" ? "selected" : ""}>Soonest Deadline</option><option value="recent" ${f.sort === "recent" ? "selected" : ""}>Most Recent</option></select></div>
+          <div><label class="label" for="vfeed-sort">Sort By</label><select id="vfeed-sort"><option value="relevance" ${f.sort === "relevance" ? "selected" : ""}>Best Match</option><option value="deadline" ${f.sort === "deadline" ? "selected" : ""}>Soonest Deadline</option><option value="recent" ${f.sort === "recent" ? "selected" : ""}>Most Recent</option></select></div>
         </div>
         <div style="margin-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
           <span style="font-size:12px;color:var(--color-text-secondary);">Showing <strong>${paged.length}</strong> of <strong>${list.length}</strong> opportunities (zero duplicate RFQs per view)</span>
@@ -344,7 +352,15 @@
     return renderShell(wsState.feedTab === "saved" ? "/vendor/saved" : "/vendor/feed", "Opportunity Feed", "Smart Opportunity Feed", "", body, ctx);
   }
 
+  function isOwnBuyerRfq(org, rfqId) {
+    if (!org || org.capability !== "BOTH" || !window.SYNTHETIC_BUYER) return false;
+    return window.SYNTHETIC_BUYER.rfqs.some((r) => r.id === rfqId);
+  }
+
   function renderOppDetail(ctx, id) {
+    if (isOwnBuyerRfq(ctx.org, id)) {
+      return renderShell("/vendor/feed", esc(id), "Conflict of Interest — Blocked", "", `<div class="alert alert-danger"><strong>403 — Self-Bidding Blocked:</strong> Your organization owns requirement <span class="mono">${esc(id)}</span>. You cannot view it as a competing supplier opportunity or submit a quotation.</div><a href="#/vendor/feed" class="btn btn-secondary btn-sm">Back to Opportunities</a>`, ctx);
+    }
     const o = V.opportunities.find((x) => x.id === id);
     if (!o) return renderShell("/vendor/feed", "Not Found", "Opportunity Not Found", "", `<div class="card"><p>The requested opportunity could not be found.</p><a href="#/vendor/feed" class="btn btn-secondary btn-sm">Back to Feed</a></div>`, ctx);
     if (o.invitationStatus === "REVOKED") {
@@ -449,7 +465,11 @@
     if (path.startsWith("/vendor/rfqs/")) return renderOppDetail(guard, path.replace("/vendor/rfqs/", ""));
     if (path === "/vendor/quotes") return renderQuotes(guard);
     if (path.startsWith("/vendor/quotes/new/")) {
-      if (window.PROC_FLOWS) return renderShell("/vendor/quotes", "Quotation Builder", "Confidential Quotation Builder", "", window.PROC_FLOWS.renderVendorQuoteBuilder(path.replace("/vendor/quotes/new/", ""), guard), guard);
+      const targetRfqId = path.replace("/vendor/quotes/new/", "");
+      if (isOwnBuyerRfq(guard.org, targetRfqId)) {
+        return renderShell("/vendor/quotes", "Quotation Builder", "403 — Self-Bidding Blocked", "", `<div class="alert alert-danger"><strong>403 — Conflict of Interest:</strong> Your organization owns requirement <span class="mono">${esc(targetRfqId)}</span> and cannot prepare or submit a supplier quotation against its own requirement.</div><a href="#/vendor/feed" class="btn btn-secondary btn-sm">Back to Opportunities</a>`, guard);
+      }
+      if (window.PROC_FLOWS) return renderShell("/vendor/quotes", "Quotation Builder", "Confidential Quotation Builder", "", window.PROC_FLOWS.renderVendorQuoteBuilder(targetRfqId, guard), guard);
       return renderShell("/vendor/quotes", "Quotation Builder", "Phase 3.7 Quotation Builder Placeholder", "", `<div class="card"><span class="badge badge-info" style="margin-bottom:8px;">Phase 3.7 Placeholder</span><p style="font-size:13px;color:var(--color-text-secondary);">Full line-item quotation builder scheduled for Phase 3.7.</p></div>`, guard);
     }
     if (path === "/vendor/clarifications") {

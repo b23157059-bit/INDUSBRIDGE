@@ -152,15 +152,18 @@
         <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--color-border-subtle);">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <div>
-              <strong style="font-size:14px;">Optional Reference Images</strong>
+              <strong style="font-size:14px;">Optional Supporting Attachments (Images &amp; Documents)</strong>
               <span class="badge badge-declared" style="margin-left:6px;">Optional — Never Mandatory</span>
             </div>
-            <span style="font-size:11px;color:var(--color-text-muted);">Max 10 images • Max 10 MB each • JPG, JPEG, PNG, WEBP (provisional)</span>
+            <span style="font-size:11px;color:var(--color-text-muted);">Images: max 10 (10 MiB each: JPG, JPEG, PNG, WEBP) • Docs: max 20 (25 MiB each: PDF, DOCX, XLSX, CSV, TXT) • Max 30 files / 100 MiB combined</span>
+          </div>
+          <div class="alert alert-info" style="margin-bottom:8px;font-size:11px;">
+            <span><strong>Vendor-Facing Supporting Files:</strong> Shared only with authorized eligible suppliers after publish. <em>DOC, XLS, DWG &amp; DXF remain disabled until safe validation and malware scanning exist.</em> Never upload buyer-internal estimates or private evaluation notes here.</span>
           </div>
           <label for="rfq-img-input" id="rfq-dropzone" class="rfq-dropzone" style="display:block;">
-            <div style="font-size:13px;font-weight:600;color:var(--color-brand-primary);">Click to attach or drag &amp; drop reference pictures</div>
-            <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;">Attach nameplate, valve geometry, site condition, or panel layout photos (mobile camera capture supported). Simulated client-side preview only — EXIF stripping &amp; malware scanning enforced in production.</div>
-            <input id="rfq-img-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" multiple class="sr-only" />
+            <div style="font-size:13px;font-weight:600;color:var(--color-brand-primary);">Click to attach or drag &amp; drop supporting images or documents</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;">Supports JPG, JPEG, PNG, WEBP, PDF, DOCX, XLSX, CSV, TXT (mobile camera capture supported). Simulated client-side preview only — content validation, EXIF stripping &amp; fail-closed malware scanning are enforced server-side in production.</div>
+            <input id="rfq-img-input" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.csv,.txt,image/jpeg,image/png,image/webp,application/pdf" capture="environment" multiple class="sr-only" />
           </label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
             <button type="button" id="sim-add-ref-img" class="btn btn-secondary btn-sm">+ Add Sample Valve Photo</button>
@@ -271,9 +274,17 @@
     const taxable = base + pState.quoteFreight;
     const gst = Math.round(taxable * 0.18);
     const total = taxable + gst;
+    const existingQuote = window.SYNTHETIC_VENDOR
+      ? window.SYNTHETIC_VENDOR.quotations.find((q) => q.rfqId === rfqId)
+      : null;
+    const needsReconfirm = existingQuote && existingQuote.status === "RECONFIRMATION_REQUIRED";
+    const submitLabel = needsReconfirm
+      ? `Reconfirm Quotation (${existingQuote.version || "v1"} → Updated)`
+      : (existingQuote ? `Submit Revised Quote` : "Submit Confidential Quote (v1)");
     return `
       <div class="card" style="margin-bottom:14px;">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><span class="mono badge badge-declared">${esc(rfqId)}</span><span class="badge badge-info">Blind Confidential Quotation</span><span class="badge badge-declared">Zero Competitor Visibility</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><span class="mono badge badge-declared">${esc(rfqId)}</span><span class="badge badge-info">Blind Confidential Quotation</span><span class="badge badge-declared">Zero Competitor Visibility</span>${needsReconfirm ? `<span class="badge badge-warning">Reconfirmation Required</span>` : ""}</div>
+        ${needsReconfirm ? `<div class="alert alert-warning" style="margin-bottom:12px;"><span><strong>Material Amendment Notice:</strong> This requirement was amended after your previous quotation (${esc(existingQuote.version || "v1")}). Review changes and reconfirm or submit a revised version — do not create a duplicate v1 quote.</span></div>` : ""}
         <div class="grid grid-2" style="gap:14px;">
           <div style="padding:12px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);">
             <h3 style="margin:0 0 8px;font-size:14px;">1. Technical Section (Isolated from Prices)</h3>
@@ -292,9 +303,11 @@
             <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px;">Commercial Attachment: <span class="mono">QUOTE_COMM_DOC</span> (Separated from Tech Evaluators)</div>
           </div>
         </div>
-        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button type="button" id="proc-save-quote-draft" class="btn btn-secondary">Save Private Draft</button>
-          <button type="button" id="proc-submit-quote" class="btn btn-primary">Submit Confidential Quote (v1)</button>
+          ${ctx.vInfo && ctx.vInfo.quoteAllowed === false
+            ? `<span class="badge badge-warning">Submission Gated: Organization Verification Required</span>`
+            : `<button type="button" id="proc-submit-quote" class="btn btn-primary">${esc(submitLabel)}</button>`}
           <a href="#/vendor/quotes" class="btn btn-secondary">My Quotations</a>
         </div>
         ${pState.quoteSubmitMsg ? `<div class="alert alert-success" style="margin-top:12px;">${esc(pState.quoteSubmitMsg)}</div>` : ""}
@@ -334,7 +347,13 @@
     const qDraft = document.getElementById("proc-save-quote-draft");
     if (qDraft) qDraft.onclick = () => { pState.quoteSubmitMsg = "Private DRAFT saved — invisible to buyer and competitors."; rerender(); };
     const qSub = document.getElementById("proc-submit-quote");
-    if (qSub) qSub.onclick = () => { pState.quoteSubmitMsg = "Simulated immutable QuotationVersion v1 submitted (SUBMITTED_ACTIVE). Blind confidentiality enforced."; rerender(); };
+    if (qSub) qSub.onclick = () => {
+      const btnText = qSub.textContent || "";
+      pState.quoteSubmitMsg = btnText.includes("Reconfirm")
+        ? "Simulated quotation reconfirmation recorded against latest amended RFQ version (no duplicate v1 created; immutable post-submit)."
+        : "Simulated immutable QuotationVersion submitted (SUBMITTED_ACTIVE). Blind confidentiality enforced.";
+      rerender();
+    };
 
     // Phase 3.10 WP-2: Optional RFQ Reference Image handlers
     const simAdd = document.getElementById("sim-add-ref-img");

@@ -109,7 +109,7 @@
     if (loginLink) { loginLink.href = "#/account/settings"; loginLink.textContent = user.name.split(" ")[0]; }
     if (regLink) {
       regLink.href = user.emailVerified ? (getActiveOrg() ? "#/org/verification" : "#/onboarding") : "#/verify-email";
-      regLink.textContent = getActiveOrg() ? "Org Console" : (user.emailVerified ? "Onboarding" : "Verify Email");
+      regLink.textContent = getActiveOrg() ? "Company Settings" : (user.emailVerified ? "Set Up Company" : "Verify Email");
       regLink.className = "btn btn-accent btn-sm";
     }
 
@@ -225,9 +225,19 @@
             <span class="badge badge-demo">Simulated Registration — Zero Real DB</span>
           </div>
           <h1 style="margin:0 0 6px;font-size:22px;">Create Your Personal Account</h1>
-          <p style="margin:0 0 14px;color:var(--color-text-secondary);font-size:13px;">Register your individual identity first, verify your work email, then create or join an organization.</p>
+          <p style="margin:0 0 12px;color:var(--color-text-secondary);font-size:13px;">Register your individual identity first, verify your work email, then create or join an organization (one organization can operate as Buyer, Supplier, or Both).</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;">
+            <a href="#/register?intent=buyer" class="choice-card" style="padding:12px;text-decoration:none;border:2px solid ${intent === "buyer" ? "var(--color-brand-primary)" : "var(--color-border-subtle)"};border-radius:8px;display:block;">
+              <strong style="font-size:14px;color:var(--color-brand-primary);">Join as Buyer</strong>
+              <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px;">Initial setup asks for organization, <em>industry sector</em>, and location. Industry sector never restricts what you can source.</div>
+            </a>
+            <a href="#/register?intent=vendor" class="choice-card" style="padding:12px;text-decoration:none;border:2px solid ${intent === "vendor" ? "var(--color-brand-accent)" : "var(--color-border-subtle)"};border-radius:8px;display:block;">
+              <strong style="font-size:14px;color:var(--color-brand-accent);">Join as Supplier</strong>
+              <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px;">Initial setup asks for organization, <em>products/services offered</em>, and location. Detailed classifications &amp; catalogs are added progressively.</div>
+            </a>
+          </div>
           ${intent === "buyer" || intent === "vendor"
-            ? `<div class="alert alert-info"><span><strong>Suggested Path Preserved:</strong> Onboarding will suggest <strong>${intent === "buyer" ? "Buyer" : "Vendor"}</strong> capability (you can change or choose Dual-Capability in Step 1).</span></div>` : ""}
+            ? `<div class="alert alert-info"><span><strong>Suggested Path Preserved:</strong> Onboarding will suggest <strong>${intent === "buyer" ? "Buyer" : "Supplier"}</strong> capability (you can enable Both later with verification — selecting a path never grants procurement permissions automatically).</span></div>` : ""}
 
           <form id="sim-register-form" novalidate style="display:grid;gap:14px;">
             <div>
@@ -238,8 +248,7 @@
               <label class="label" for="reg-email">Work Email *</label>
               <input id="reg-email" class="input" type="email" required value="${esc(authState.pendingSignup.email)}" placeholder="name@company.in" />
             </div>
-            ${pwdInputHtml("reg-pwd", "Password * (Min 15 characters)", "Passphrase or password manager (15–64+ chars)")}
-            <div style="font-size:12px;color:var(--color-text-muted);">No mandatory SMS OTP, social login, or arbitrary symbol rules required. Supports paste &amp; password managers.</div>
+            <div style="font-size:12px;color:var(--color-text-muted);"><strong>Ownership-first signup:</strong> Confirm your email first, then choose your password (15–128 characters, password manager friendly). No password is stored before email ownership is verified.</div>
             <div>
               <label class="label" for="reg-phone">Phone Number (Optional)</label>
               <input id="reg-phone" class="input" type="tel" value="${esc(authState.pendingSignup.phone)}" placeholder="+91 98XXXXXXXX (Optional)" />
@@ -249,7 +258,7 @@
               <span>I acknowledge the placeholder Terms of Use &amp; Privacy Notice (Subject to legal review prior to commercial launch).</span>
             </label>
             <div id="reg-inline-err"></div>
-            <button type="submit" class="btn btn-primary">Create Account &amp; Verify Email</button>
+            <button type="submit" class="btn btn-primary">Continue &amp; Verify Email</button>
           </form>
 
           <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border-subtle);font-size:13px;">
@@ -272,7 +281,18 @@
             : `<p style="color:var(--color-text-secondary);font-size:13px;">We dispatched a purpose-bound single-use verification link (24h TTL, 60s resend cooldown) to <strong>${esc(email)}</strong>. Email verification is required before creating an organization.</p>`}
           ${authState.pendingSignup.resendNotice ? `<div class="alert alert-success">${esc(authState.pendingSignup.resendNotice)}</div>` : ""}
           <div style="display:grid;gap:10px;margin-top:16px;">
-            ${!isInvalid ? `<button type="button" id="sim-verify-complete" class="btn btn-primary">Simulate Clicking Valid Verification Link →</button>` : ""}
+            ${!isInvalid && !authState.pendingSignup.verified
+              ? `<button type="button" id="sim-verify-complete" class="btn btn-primary">Confirm Email Address →</button>`
+              : ""}
+            ${!isInvalid && authState.pendingSignup.verified
+              ? `<form id="sim-setup-pwd-form" novalidate style="display:grid;gap:10px;border-top:1px solid var(--color-border-subtle);padding-top:12px;">
+                   <div class="alert alert-success">Email confirmed! Review your name and set your password (simulated 15-minute setup window).</div>
+                   <div><label class="label" for="setup-sim-name">Full Name *</label><input id="setup-sim-name" class="input" value="${esc(authState.pendingSignup.name)}" /></div>
+                   ${pwdInputHtml("setup-sim-pwd", "Set Password * (Min 15 characters)", "Passphrase or password manager (15–128 chars)")}
+                   <div id="setup-sim-err"></div>
+                   <button type="submit" class="btn btn-primary">Finish Account Setup →</button>
+                 </form>`
+              : ""}
             <button type="button" id="sim-resend-verify" class="btn btn-secondary">Resend Verification Link</button>
             <a href="#/verify-email?state=${isInvalid ? "pending" : "invalid"}" class="btn btn-ghost">${isInvalid ? "Return to Pending Verification View" : "Simulate Expired / Invalid Link State"}</a>
           </div>
@@ -414,7 +434,7 @@
   function renderWizard() {
     if (!authState.session.user) applyPersona("no_org");
     const w = authState.wizard;
-    const stepLabels = ["Capability", "Business Info", "Registration", "Industrial Profile", "Initial Roles", "Verification Docs", "Review & Submit"];
+    const stepLabels = ["Business Role", "Business Info", "Registration", "Industrial Profile", "Initial Roles", "Verification Docs", "Review & Submit"];
     const pct = Math.round((w.step / 7) * 100);
 
     if (w.submitted) {
@@ -572,16 +592,23 @@
         </div>
         ${w.avScanError ? `<div class="alert alert-danger" role="alert"><strong>Upload Blocked (Fail-Closed):</strong> Security malware scan service unavailable. Unscanned files cannot be accepted, verified, or accessed.</div>` : ""}`;
     } else {
-      stepBody = `
+        const effectiveRoles = [
+          "ORG_ADMIN",
+          ...(w.capability !== "VENDOR" ? w.buyerPresets : []),
+          ...(w.capability !== "BUYER" ? w.vendorPresets : []),
+        ];
+        const reviewLegalName = w.legalName || "Western Switchgear Systems Pvt. Ltd.";
+        const reviewDisplayName = w.displayName || reviewLegalName;
+        stepBody = `
         <h2 style="margin:0 0 6px;font-size:18px;">Step 7: Review &amp; Submit Application</h2>
         <p style="margin:0 0 14px;color:var(--color-text-secondary);font-size:13px;">Confirm your details before submitting for verification review. Use Edit links to adjust any step.</p>
         <div class="table-wrap" style="margin-bottom:14px;">
           <table><tbody>
-            <tr><th>Capability</th><td>${esc(w.capability)}</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="1">Edit</button></td></tr>
-            <tr><th>Legal / Display Name</th><td>${esc(w.legalName || "Western Switchgear Pvt. Ltd.")} (${esc(w.city || w.state)})</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="2">Edit</button></td></tr>
+            <tr><th>Business Role</th><td>${esc(w.capability === "BOTH" ? "Buyer & Supplier (Both)" : (w.capability === "VENDOR" ? "Supplier" : "Buyer"))}</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="1">Edit</button></td></tr>
+            <tr><th>Legal / Display Name</th><td>${esc(reviewLegalName)} — Display: <strong>${esc(reviewDisplayName)}</strong> (${esc(w.city || w.state)})</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="2">Edit</button></td></tr>
             <tr><th>Tax Pathway</th><td>${esc(w.taxPathway)} ${w.gstin ? `• <span class="mono">${esc(w.gstin)}</span>` : ""}</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="3">Edit</button></td></tr>
-            <tr><th>Roles Assigned</th><td><span class="mono">ORG_ADMIN</span> + ${esc([...w.buyerPresets, ...w.vendorPresets].join(", ") || "None (Admin Governance Only)")}</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="5">Edit</button></td></tr>
-            <tr><th>Simulated Evidence</th><td>${esc(w.evidenceFile)}</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="6">Edit</button></td></tr>
+            <tr><th>Initial Roles</th><td>${esc(effectiveRoles.join(", "))}</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="5">Edit</button></td></tr>
+            <tr><th>Verification Evidence</th><td>${esc(w.evidenceFile)}</td><td><button type="button" class="btn btn-secondary btn-sm" data-wiz-jump="6">Edit</button></td></tr>
           </tbody></table>
         </div>
         <div class="alert alert-demo">Placeholder compliance acknowledgment only — legal agreements remain subject to formal review prior to production launch.</div>`;
@@ -592,8 +619,8 @@
         <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;"><a href="#/onboarding">Onboarding</a> &gt; Create Organization Wizard</div>
         <div class="wizard-shell">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <h1 style="margin:0;font-size:22px;">Organization Onboarding Wizard</h1>
-            <span class="badge badge-demo">Simulated Onboarding Flow</span>
+            <h1 style="margin:0;font-size:22px;">Set Up Your Company</h1>
+            <span class="badge badge-demo">Sample Demo</span>
           </div>
 
           <div class="stepper" role="navigation" aria-label="Onboarding Steps">
@@ -758,6 +785,26 @@
     if (path === "/verify-email") return renderVerifyEmail(qs);
     if (path === "/forgot-password") return renderForgotReset("forgot", qs);
     if (path === "/reset-password") return renderForgotReset("reset", qs);
+    const currentUser = authState.session && authState.session.user;
+    const isIncompleteRegistration = Boolean(
+      currentUser &&
+        (currentUser.accountStatus === "PENDING_EMAIL_VERIFICATION" ||
+          currentUser.accountStatus === "EMAIL_VERIFIED_PASSWORD_PENDING"),
+    );
+    if (isIncompleteRegistration) {
+      if (
+        path === "/onboarding" ||
+        path === "/orgs/new" ||
+        path === "/org/verification" ||
+        path === "/org/profile" ||
+        path.startsWith("/invitations/") ||
+        path === "/buyer/dashboard" ||
+        path === "/vendor/dashboard" ||
+        path === "/account/settings"
+      ) {
+        return renderVerifyEmail(qs);
+      }
+    }
     if (path === "/onboarding") return renderOnboardingHub();
     if (path.startsWith("/invitations/")) return renderInvitation(path.replace("/invitations/", ""));
     if (path === "/orgs/new") return renderWizard();
@@ -822,13 +869,12 @@
       e.preventDefault();
       const name = document.getElementById("reg-name").value.trim();
       const email = document.getElementById("reg-email").value.trim();
-      const pwd = document.getElementById("reg-pwd").value;
-      if (!name || !email.includes("@") || pwd.length < A.authPolicies.minPasswordLength) {
-        document.getElementById("reg-inline-err").innerHTML = `<div class="alert alert-danger">Complete Full Name, valid Work Email, and Password (${A.authPolicies.minPasswordLength}+ characters).</div>`;
+      if (!name || !email.includes("@")) {
+        document.getElementById("reg-inline-err").innerHTML = `<div class="alert alert-danger">Complete Full Name and valid Work Email to continue.</div>`;
         return;
       }
       authState.pendingSignup = { ...authState.pendingSignup, name, email, phone: document.getElementById("reg-phone").value.trim(), verified: false, tokenExpired: false, resendNotice: "" };
-      authState.session = { user: { name, email, accountStatus: "ACTIVE", emailVerified: false }, orgs: [], activeOrgId: null, activeWorkspace: null };
+      authState.session = { user: { name, email, accountStatus: "PENDING_EMAIL_VERIFICATION", emailVerified: false }, orgs: [], activeOrgId: null, activeWorkspace: null };
       window.location.hash = "#/verify-email";
       rerender();
     };
@@ -836,8 +882,26 @@
     const verifyBtn = document.getElementById("sim-verify-complete");
     if (verifyBtn) verifyBtn.onclick = () => {
       authState.pendingSignup.verified = true;
-      if (authState.session.user) authState.session.user.emailVerified = true;
-      else applyPersona("no_org");
+      if (authState.session.user) {
+        authState.session.user.emailVerified = true;
+        authState.session.user.accountStatus = "EMAIL_VERIFIED_PASSWORD_PENDING";
+      } else applyPersona("no_org");
+      rerender();
+    };
+    const setupForm = document.getElementById("sim-setup-pwd-form");
+    if (setupForm) setupForm.onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById("setup-sim-name").value.trim();
+      const pwd = document.getElementById("setup-sim-pwd").value;
+      if (!name || pwd.length < A.authPolicies.minPasswordLength) {
+        document.getElementById("setup-sim-err").innerHTML = `<div class="alert alert-danger">Enter your name and a password with at least ${A.authPolicies.minPasswordLength} characters.</div>`;
+        return;
+      }
+      authState.pendingSignup.name = name;
+      if (authState.session.user) {
+        authState.session.user.name = name;
+        authState.session.user.accountStatus = "ACTIVE";
+      }
       window.location.hash = "#/onboarding";
       rerender();
     };
@@ -948,21 +1012,25 @@
     const wSub = document.getElementById("wiz-submit");
     if (wSub) wSub.onclick = () => {
       const roles = ["ORG_ADMIN", ...(w.capability !== "VENDOR" ? w.buyerPresets : []), ...(w.capability !== "BUYER" ? w.vendorPresets : [])];
+      const finalLegalName = w.legalName || "Western Switchgear Systems Pvt. Ltd.";
+      const finalDisplayName = w.displayName || finalLegalName;
       const newOrg = {
         orgId: "ORG-NEW-304",
-        legalName: w.legalName || "Western Switchgear Systems Pvt. Ltd.",
-        displayName: w.displayName || "Western Switchgear",
+        legalName: finalLegalName,
+        displayName: finalDisplayName,
         cityState: `${w.city || "Pune"}, ${w.state}`,
         capability: w.capability,
         taxPathway: w.taxPathway,
         gstin: w.gstin,
         verificationState: "VERIFICATION_PENDING",
+        isEmptyOrg: true,
         roles,
-        reviewerNote: "Application received in simulated review queue (Synthetic Placeholder)."
+        reviewerNote: "Application received in simulated review queue (Sample Demo)."
       };
       authState.session.orgs.push(newOrg);
       authState.session.activeOrgId = newOrg.orgId;
       authState.session.activeWorkspace = w.capability === "VENDOR" ? "VENDOR" : "BUYER";
+      authState.session.emptyWorkspace = true;
       w.submitted = true;
       rerender();
     };

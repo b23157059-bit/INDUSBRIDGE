@@ -110,7 +110,10 @@
   }
 
   function isEmptyOrg(session) {
-    return Boolean(session && session.emptyWorkspace);
+    if (!session) return false;
+    if (session.emptyWorkspace) return true;
+    const activeOrg = (session.orgs || []).find((o) => o.orgId === session.activeOrgId);
+    return Boolean(activeOrg && activeOrg.isEmptyOrg);
   }
 
   function resetBuyerState() {
@@ -232,7 +235,7 @@
     // B05: Draft creation allowed when org active even if VERIFICATION_PENDING/CORRECTION_REQUIRED; Live publish/invite gated on BASIC_VERIFIED
     const createBtn = caps.createDraft
       ? (vInfo.publishAllowed
-          ? `<a href="#/buyer/rfqs/new" class="btn btn-primary">+ Create RFQ</a>`
+          ? `<a href="#/buyer/rfqs/new" class="btn btn-primary">+ Post a Requirement</a>`
           : `<a href="#/buyer/rfqs/new" class="btn btn-secondary">+ Draft RFQ (Publish Gated)</a>`)
       : `<span class="badge badge-declared">Read-Only RFQ Creation</span>`;
 
@@ -250,7 +253,7 @@
     const lifecycleVisual = `
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <h2 style="margin:0;font-size:15px;">Authorized RFQ Lifecycle Distribution</h2>
+          <h2 style="margin:0;font-size:15px;">Requirement Status</h2>
           <span style="font-size:11px;color:var(--color-text-muted);">${rfqs.length} authorized record(s) — zero fabricated spend/savings</span>
         </div>
         <div class="lifecycle-bar" role="img" aria-label="RFQ lifecycle distribution: ${activeCount} Published, ${draftCount} Draft, ${evalCount} Under Evaluation or Expired, ${closedCount} Terminal">
@@ -346,8 +349,8 @@
           <div><label class="label" for="brfq-status">Lifecycle Status</label>
             <select id="brfq-status"><option value="">All 7 States</option>${Object.keys(B.rfqStatusMeta).map((k) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${esc(B.rfqStatusMeta[k].label)}</option>`).join("")}</select>
           </div>
-          <div><label class="label" for="brfq-type">Inquiry Type</label>
-            <select id="brfq-type"><option value="">All MVP Types</option><option value="SUPPLY" ${f.type === "SUPPLY" ? "selected" : ""}>Type 1: Supply</option><option value="SERVICE_BASIC" ${f.type === "SERVICE_BASIC" ? "selected" : ""}>Type 2A: Basic Service</option></select>
+          <div><label class="label" for="brfq-type">Requirement Type</label>
+            <select id="brfq-type"><option value="">All Requirement Types</option><option value="SUPPLY" ${f.type === "SUPPLY" ? "selected" : ""}>Products</option><option value="SERVICE_BASIC" ${f.type === "SERVICE_BASIC" ? "selected" : ""}>Services</option></select>
           </div>
           <div><label class="label" for="brfq-sort">Sort By</label>
             <select id="brfq-sort"><option value="deadline" ${f.sort === "deadline" ? "selected" : ""}>Deadline</option><option value="id" ${f.sort === "id" ? "selected" : ""}>RFQ ID</option><option value="updated" ${f.sort === "updated" ? "selected" : ""}>Recently Updated</option></select>
